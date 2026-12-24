@@ -1,0 +1,2 @@
+\echo 'Loading security grants for platform_db'
+\ir ../03_security/02_grants/revoke_public_execute.sql

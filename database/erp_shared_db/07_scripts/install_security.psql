@@ -1,0 +1,4 @@
+\set ON_ERROR_STOP on
+\echo 'Preparing least-privilege runtime role and procedure grants'
+\ir ../03_security/01_roles/create_erp_runtime_role.sql
+\ir ../03_security/02_grants/grant_procedure_execution.sql

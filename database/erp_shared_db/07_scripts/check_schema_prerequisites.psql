@@ -1,0 +1,45 @@
+\set ON_ERROR_STOP on
+DO $preflight$
+DECLARE
+    v_missing TEXT[];
+BEGIN
+    SELECT array_agg(required_table ORDER BY required_table)
+      INTO v_missing
+      FROM unnest(ARRAY[
+          'companies',
+          'branches',
+          'branch_assignments',
+          'company_memberships',
+          'cost_centers',
+          'fiscal_periods',
+          'unit_conversions',
+          'units_of_measure',
+          'partner_roles',
+          'categories',
+          'brands',
+          'products',
+          'product_variants',
+          'product_categories',
+          'product_barcodes',
+          'business_partners',
+          'customer_profiles',
+          'supplier_profiles',
+          'price_lists'
+      ]) AS required(required_table)
+     WHERE to_regclass(format('public.%I', required_table)) IS NULL;
+
+    IF v_missing IS NOT NULL THEN
+        RAISE EXCEPTION
+            'ERP_SHARED_DB no tiene instalado el esquema base requerido. Faltan tablas: %. Este paquete contiene procedimientos y soporte, no el DDL completo de las 139 tablas. Instale primero el paquete completo del esquema ERP_SHARED_DB.',
+            array_to_string(v_missing, ', ')
+            USING ERRCODE = '55000';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_extension WHERE extname = 'btree_gist'
+    ) THEN
+        RAISE EXCEPTION 'Falta la extensión btree_gist requerida por las restricciones de exclusión de ERP_SHARED_DB.'
+            USING ERRCODE = '55000';
+    END IF;
+END;
+$preflight$;

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ERP.Aplication/ERP.Aplication.csproj" />
+    <Project Path="src/ERP.Client/ERP.Client.csproj" />
+    <Project Path="src/ERP.Domain/ERP.Domain.csproj" />
+    <Project Path="src/ERP.Infraestructure/ERP.Infraestructure.csproj" />
+  </Folder>
+</Solution>

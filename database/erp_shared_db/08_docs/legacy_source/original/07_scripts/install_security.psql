@@ -1,0 +1,2 @@
+\echo 'Loading security grants for erp_shared_db'
+\ir ../03_security/02_grants/grant_procedure_execution.sql

@@ -1,0 +1,4 @@
+\set ON_ERROR_STOP on
+\echo 'Validating PLATFORM_DB schema and tenant identity routines'
+\ir ../06_tests/01_schema/validate_platform_db_schema.sql
+\ir ../06_tests/01_schema/validate_tenant_identity_access.sql

@@ -1,0 +1,10 @@
+\set ON_ERROR_STOP on
+\echo 'Preparing ERP_SHARED_DB procedure package'
+\ir install_database.psql
+\connect erp_shared_db
+\ir install_schema.psql
+\ir install_routines.psql
+\ir install_security.psql
+\ir install_seed.psql
+\ir validate.psql
+\echo 'ERP_SHARED_DB procedure package applied'

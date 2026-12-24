@@ -1,0 +1,3 @@
+\set ON_ERROR_STOP on
+\echo 'Running ERP_SHARED_DB structural validations'
+\ir ../06_tests/01_schema/validate_procedures.sql
