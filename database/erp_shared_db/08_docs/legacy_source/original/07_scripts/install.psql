@@ -1,7 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Installing erp_shared_db'
-\ir install_schema.psql
-\ir install_routines.psql
-\ir install_security.psql
-\ir install_seed.psql
-\echo 'erp_shared_db installation complete'

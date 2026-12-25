@@ -7,8 +7,8 @@ CREATE OR REPLACE PROCEDURE public.sp_assign_partner_role(
     OUT p_partner_role_id BIGINT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_partner_status VARCHAR(20);

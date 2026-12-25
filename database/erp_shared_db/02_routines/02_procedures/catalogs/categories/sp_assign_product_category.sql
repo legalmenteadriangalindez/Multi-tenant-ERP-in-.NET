@@ -6,8 +6,8 @@ CREATE OR REPLACE PROCEDURE public.sp_assign_product_category(
     OUT p_was_inserted BOOLEAN
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_rows_inserted INTEGER;

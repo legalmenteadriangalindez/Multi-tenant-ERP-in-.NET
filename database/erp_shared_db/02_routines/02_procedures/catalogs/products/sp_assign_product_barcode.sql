@@ -9,8 +9,8 @@ CREATE OR REPLACE PROCEDURE public.sp_assign_product_barcode(
     OUT p_product_barcode_id BIGINT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 BEGIN
     PERFORM public.assert_tenant_context(p_tenant_id);

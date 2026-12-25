@@ -9,8 +9,8 @@ CREATE OR REPLACE PROCEDURE public.sp_assign_company_membership(
     OUT p_company_membership_id BIGINT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_company_status VARCHAR(20);

@@ -10,8 +10,8 @@ CREATE OR REPLACE PROCEDURE public.sp_create_product_variant(
     OUT p_product_variant_id BIGINT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_product_status VARCHAR(20);

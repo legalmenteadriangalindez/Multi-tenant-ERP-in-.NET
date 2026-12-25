@@ -15,8 +15,8 @@ CREATE OR REPLACE PROCEDURE public.sp_create_business_partner(
     OUT p_business_partner_id BIGINT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_company_status VARCHAR(20);

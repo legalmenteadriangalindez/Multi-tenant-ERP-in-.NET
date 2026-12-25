@@ -1,3 +1,0 @@
-\echo 'Loading SQL validations for erp_shared_db'
-\ir ../06_tests/01_schema/validate_procedures.sql
-\ir ../06_tests/04_integration/smoke_test.sql

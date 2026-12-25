@@ -1,37 +1,36 @@
-# PLATFORM_DB
+# database
 
-## Responsabilidad
+Paquete PostgreSQL reconstruido a partir de los DDL y rutinas incluidos en el handoff. Contiene dos bases físicamente independientes: `platform_db` (plano de control SaaS) y `erp_shared_db` (operación ERP). No hay claves foráneas entre bases.
 
-Base del plano de control SaaS: identidad global, tenants, membresías, roles, módulos, suscripciones, facturación SaaS, aprovisionamiento, consumo, auditoría e integraciones.
+## Estado de modelado
 
-`PLATFORM_DB` y `ERP_SHARED_DB` son bases independientes. No existen ni deben crearse claves foráneas entre ellas. `tenant_id` es un identificador de correlación validado por los servicios de aplicación.
+El paquete consolida y organiza el SQL existente y añade un bootstrap de roles, ownership, preflight de bases vacías y rutas de instalación coherentes. El esquema base contiene 63 tablas y 94 FK en `PLATFORM_DB`, y 139 tablas y 309 FK en `ERP_SHARED_DB` según extracción estática.
+
+**Este paquete aún no certifica el objetivo de modelado definitivo.** La fuente no define ni implementa los workflows completos de ventas, compras, inventario, cartera, tesorería, contabilidad y documentos electrónicos, ni los ciclos SaaS completos. Faltan reglas de negocio necesarias para implementarlos sin inventar comportamiento. Además, no se pudo ejecutar PostgreSQL en el entorno de reconstrucción. Ver [pendientes funcionales](docs/pending-business-rules.md) y [validación](docs/validation-report.md).
 
 ## Estructura
 
-- `00_database`: creación idempotente de la base.
-- `01_schema`: esquema inicial. El DDL original contiene en un único archivo tablas, restricciones, índices, funciones y triggers; se conserva unido para no alterar el orden ni las dependencias.
-- `02_routines`: procedimientos existentes organizados por módulo y caso de uso.
-- `03_security`: revocación de permisos públicos y plantilla de concesiones.
-- `04_seed`: datos de referencia.
-- `05_migrations`: cambios incrementales posteriores al baseline.
-- `06_tests`: validación de esquema, reglas y seguridad.
-- `07_scripts`: instaladores, validación y mantenimiento.
-- `08_docs`: diccionario, diagramas, decisiones y fuentes históricas.
+- `00_cluster/`: roles globales y creación de bases con propietarios dedicados.
+- `platform_db/`: DDL, rutinas, seguridad, seeds, instaladores y documentación de `PLATFORM_DB`.
+- `erp_shared_db/`: lo equivalente para `ERP_SHARED_DB`.
+- `tests/`: validadores y smoke tests SQL disponibles.
+- `docs/`: estado, decisiones, pendientes e inventarios estáticos.
 
-## Instalación inicial
+## Instalación limpia
 
-Desde la carpeta `database/platform_db`:
+Requiere PostgreSQL 15+ y `psql`. Desde un directorio que contiene `database/`, usar una cuenta administrativa controlada con permisos para crear roles y bases de datos:
 
 ```powershell
-psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f .\07_scripts\install.psql
+psql -X -v ON_ERROR_STOP=1 -d postgres -f .\database\install_all.psql
 ```
 
-El instalador crea la base si no existe, carga el esquema, los nueve procedimientos modulares, la revocación de ejecución pública y el seed `tenant_owner`. No elimina una base existente.
+El proceso crea los roles grupales `NOLOGIN`, crea las bases faltantes y luego instala cada base. Los instaladores abortan si encuentran objetos de aplicación en la base destino. No incluyen `DROP DATABASE` ni credenciales.
 
-## Convención de rutinas
+Las cuentas `LOGIN` de migración/runtime y sus secretos se administran fuera del paquete. Para ejecutar el instalador con un login de migración, asígnele `database_migrator` desde un canal de administración seguro. Para cada servicio, asigne únicamente el grupo runtime correspondiente; no conceda ningún `*_routine_owner` a cuentas `LOGIN`.
 
-Las rutinas existentes conservan sus nombres y firmas `sp_` por compatibilidad con consumidores no incluidos en este archivo ZIP. No se deben renombrar a `pr_` sin revisar primero `src/`, pruebas y despliegues. Para rutinas nuevas se recomienda `pr_<operacion>_<entidad>` para comandos (`CREATE`, `UPDATE`, `CANCEL`, `ACTIVATE`, etc.) y `fn_<operacion>_<entidad>` para consultas (`READ`, `LIST`, `SEARCH`).
+Las pruebas de integración requieren una instancia/base desechable y cuentas `LOGIN` de runtime no privilegiadas. Los instaladores ejecutan validaciones estructurales disponibles, pero estas no sustituyen pruebas funcionales, de RLS o concurrencia.
 
 ## Límites
 
-El archivo de esquema no se descompone automáticamente porque integra funciones, triggers, índices y restricciones. La separación requiere una migración controlada y pruebas en PostgreSQL. La validación estructural se ejecuta con `07_scripts/validate.psql`. Las pruebas transaccionales se ejecutan por separado con `07_scripts/test_integration.psql` y solo en una base desechable.
+Alcance del paquete: PostgreSQL y SQL. Las capas .NET/C#/Entity Framework y backend quedan fuera. Los ciclos de negocio faltantes están identificados, no implementados. No aplicar este instalador sobre una base persistente: los despliegues existentes requieren una estrategia de migración aparte.
+

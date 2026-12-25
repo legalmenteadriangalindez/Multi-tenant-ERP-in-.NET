@@ -1,4 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Applying ERP_SHARED_DB support constraints and trigger functions (not the full table schema)'
-\ir check_schema_prerequisites.psql
-\ir ../01_schema/02_constraints/00_existing_integrity_support.sql

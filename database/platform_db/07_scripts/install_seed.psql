@@ -1,2 +1,0 @@
-\echo 'Loading reference data for platform_db'
-\ir ../04_seed/01_reference_data/tenant_owner_role.sql

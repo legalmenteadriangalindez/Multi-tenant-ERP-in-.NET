@@ -5,7 +5,8 @@ CREATE OR REPLACE PROCEDURE public.sp_update_tenant_status(
     IN p_reason              TEXT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_previous_status VARCHAR(20);

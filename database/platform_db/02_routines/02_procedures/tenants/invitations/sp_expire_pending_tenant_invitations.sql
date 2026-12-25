@@ -4,6 +4,7 @@ CREATE OR REPLACE PROCEDURE public.sp_expire_pending_tenant_invitations(
 )
 LANGUAGE plpgsql
 SECURITY INVOKER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 BEGIN
     p_expired_count := 0;

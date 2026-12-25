@@ -10,8 +10,8 @@ CREATE OR REPLACE PROCEDURE public.sp_create_category(
     OUT p_category_id BIGINT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_parent_type VARCHAR(30);

@@ -1,1 +1,3 @@
-Datos exclusivos de desarrollo y pruebas. No incluir información real ni secretos.
+# Development data
+
+Mantener aquí datos exclusivamente para pruebas locales. No ejecutar en producción.

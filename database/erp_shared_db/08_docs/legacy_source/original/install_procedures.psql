@@ -1,9 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Installing ERP_SHARED_DB business procedures...'
-\connect erp_shared_db
-\ir 00_support/00_procedure_support.sql
-\ir 01_organization/01_organization.sql
-\ir 02_catalogs/02_catalogs.sql
-\ir 03_business_partners/03_business_partners.sql
-\ir 04_security/04_grant_procedure_execution.sql
-\echo 'ERP_SHARED_DB procedures installed.'

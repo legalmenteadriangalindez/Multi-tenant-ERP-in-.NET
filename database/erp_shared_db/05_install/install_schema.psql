@@ -1,0 +1,5 @@
+\set ON_ERROR_STOP on
+\ir ../01_schema/01_tables/001_erp_shared_db_tables.sql
+\ir ../01_schema/02_constraints/001_erp_shared_db_relations.sql
+\ir ../01_schema/02_constraints/002_erp_shared_db_business_integrity.sql
+\ir ../01_schema/02_constraints/003_erp_shared_db_procedure_support.sql

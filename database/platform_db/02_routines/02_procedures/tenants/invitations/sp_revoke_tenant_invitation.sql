@@ -3,7 +3,8 @@ CREATE OR REPLACE PROCEDURE public.sp_revoke_tenant_invitation(
     IN p_revoked_by_user_id      UUID
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_tenant_id UUID;
@@ -36,6 +37,31 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'El usuario revocador no tiene una membresía activa en el tenant.'
             USING ERRCODE = '23514';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.tenant_memberships AS actor_membership
+        JOIN public.tenant_role_assignments AS actor_assignment
+          ON actor_assignment.membership_id = actor_membership.id
+        JOIN public.roles AS actor_role
+          ON actor_role.id = actor_assignment.role_id
+         AND actor_role.scope = actor_assignment.role_scope
+        JOIN public.role_permissions AS role_permission
+          ON role_permission.role_id = actor_role.id
+         AND role_permission.role_scope = actor_role.scope
+        JOIN public.permissions AS permission
+          ON permission.id = role_permission.permission_id
+         AND permission.scope = role_permission.permission_scope
+        WHERE actor_membership.tenant_id = v_tenant_id
+          AND actor_membership.user_id = p_revoked_by_user_id
+          AND actor_membership.membership_status = 'active'
+          AND actor_role.status = 'active'
+          AND permission.scope = 'tenant'
+          AND permission.permission_code = 'tenant.members.invite'
+    ) THEN
+        RAISE EXCEPTION 'El usuario no tiene permiso tenant.members.invite en este tenant.'
+            USING ERRCODE = '42501';
     END IF;
 
     IF v_status = 'revoked' THEN

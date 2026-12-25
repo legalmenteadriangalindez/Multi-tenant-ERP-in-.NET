@@ -3,41 +3,120 @@ CREATE OR REPLACE PROCEDURE public.sp_revoke_tenant_membership(
     IN p_revoked_by_user_id     UUID
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_tenant_id UUID;
     v_user_id UUID;
     v_membership_status VARCHAR(20);
     v_deleted_roles INTEGER := 0;
+    v_is_owner BOOLEAN := FALSE;
+    v_active_owner_count BIGINT := 0;
 BEGIN
     IF p_membership_id IS NULL OR p_revoked_by_user_id IS NULL THEN
         RAISE EXCEPTION 'Membresía y usuario revocador son obligatorios.'
             USING ERRCODE = '22023';
     END IF;
 
-    SELECT tm.tenant_id, tm.user_id, tm.membership_status
-    INTO v_tenant_id, v_user_id, v_membership_status
-    FROM public.tenant_memberships tm
-    WHERE tm.id = p_membership_id
-    FOR UPDATE;
+    SELECT tm.tenant_id
+      INTO v_tenant_id
+      FROM public.tenant_memberships AS tm
+     WHERE tm.id = p_membership_id;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'La membresía % no existe.', p_membership_id
             USING ERRCODE = 'P0002';
     END IF;
 
+    -- Mantener el mismo orden de bloqueo que las operaciones de asignación/revocación.
     PERFORM 1
-    FROM public.users u
-    WHERE u.id = p_revoked_by_user_id
-      AND u.status = 'active';
+      FROM public.tenants AS t
+     WHERE t.id = v_tenant_id
+     FOR UPDATE;
+
+    SELECT tm.user_id, tm.membership_status
+      INTO v_user_id, v_membership_status
+      FROM public.tenant_memberships AS tm
+     WHERE tm.id = p_membership_id
+       AND tm.tenant_id = v_tenant_id
+     FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La membresía % dejó de existir.', p_membership_id
+            USING ERRCODE = 'P0002';
+    END IF;
+
+    PERFORM 1
+      FROM public.users AS u
+     WHERE u.id = p_revoked_by_user_id
+       AND u.status = 'active';
+
     IF NOT FOUND THEN
         RAISE EXCEPTION 'El usuario revocador no existe o no está activo.'
             USING ERRCODE = '23514';
     END IF;
 
-    DELETE FROM public.tenant_role_assignments tra
-    WHERE tra.membership_id = p_membership_id;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.tenant_memberships AS actor_membership
+        JOIN public.tenant_role_assignments AS actor_assignment
+          ON actor_assignment.membership_id = actor_membership.id
+        JOIN public.roles AS actor_role
+          ON actor_role.id = actor_assignment.role_id
+         AND actor_role.scope = actor_assignment.role_scope
+        JOIN public.role_permissions AS rp
+          ON rp.role_id = actor_role.id
+         AND rp.role_scope = actor_role.scope
+        JOIN public.permissions AS permission
+          ON permission.id = rp.permission_id
+         AND permission.scope = rp.permission_scope
+        WHERE actor_membership.tenant_id = v_tenant_id
+          AND actor_membership.user_id = p_revoked_by_user_id
+          AND actor_membership.membership_status = 'active'
+          AND actor_role.status = 'active'
+          AND permission.scope = 'tenant'
+          AND permission.permission_code = 'tenant.members.manage'
+    ) THEN
+        RAISE EXCEPTION 'El usuario no tiene permiso tenant.members.manage en este tenant.'
+            USING ERRCODE = '42501';
+    END IF;
+
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.tenant_role_assignments AS tra
+        JOIN public.roles AS r
+          ON r.id = tra.role_id
+         AND r.scope = tra.role_scope
+        WHERE tra.membership_id = p_membership_id
+          AND r.scope = 'tenant'
+          AND r.role_code = 'tenant_owner'
+          AND r.status = 'active'
+    ) INTO v_is_owner;
+
+    IF v_is_owner AND v_membership_status = 'active' THEN
+        SELECT COUNT(*)
+          INTO v_active_owner_count
+          FROM public.tenant_role_assignments AS tra
+          JOIN public.tenant_memberships AS tm
+            ON tm.id = tra.membership_id
+          JOIN public.roles AS r
+            ON r.id = tra.role_id
+           AND r.scope = tra.role_scope
+         WHERE tm.tenant_id = v_tenant_id
+           AND tm.membership_status = 'active'
+           AND r.scope = 'tenant'
+           AND r.role_code = 'tenant_owner'
+           AND r.status = 'active';
+
+        IF v_active_owner_count <= 1 THEN
+            RAISE EXCEPTION 'No se puede revocar la última membresía de propietario activo del tenant %.', v_tenant_id
+                USING ERRCODE = '23514';
+        END IF;
+    END IF;
+
+    DELETE FROM public.tenant_role_assignments AS tra
+     WHERE tra.membership_id = p_membership_id;
 
     GET DIAGNOSTICS v_deleted_roles = ROW_COUNT;
 
@@ -46,10 +125,10 @@ BEGIN
     END IF;
 
     UPDATE public.tenant_memberships
-    SET membership_status = 'revoked',
-        suspended_at = NULL,
-        updated_at = pg_catalog.clock_timestamp()
-    WHERE id = p_membership_id;
+       SET membership_status = 'revoked',
+           suspended_at = NULL,
+           updated_at = pg_catalog.clock_timestamp()
+     WHERE id = p_membership_id;
 
     INSERT INTO public.audit_events (
         tenant_id,
@@ -74,70 +153,4 @@ END;
 $procedure$;
 
 COMMENT ON PROCEDURE public.sp_revoke_tenant_membership(UUID, UUID) IS
-'Revoca una membresía, elimina sus asignaciones de roles tenant y registra auditoría en la misma transacción.';
-
--- ---------------------------------------------------------------------------
--- Permisos: por defecto no se exponen estos procedimientos a PUBLIC.
--- Después de crear el rol de conexión de Node.js, conceder EXECUTE explícito:
--- GRANT EXECUTE ON PROCEDURE public.sp_register_tenant(
---   VARCHAR, VARCHAR, UUID, UUID, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, UUID
--- ) TO erp_app;
--- Repetir GRANT EXECUTE para cada procedimiento requerido por la aplicación.
--- Estos procedimientos usan SECURITY INVOKER: el rol de runtime necesita
--- los privilegios de tabla requeridos por cada operación. Si se desea revocar
--- DML directo y permitir solo EXECUTE, diseñar una segunda versión SECURITY
--- DEFINER, propiedad de un rol NOLOGIN, con search_path fijo y permisos mínimos.
--- No convertir a SECURITY DEFINER sin revisar el modelo de autorización.
--- ---------------------------------------------------------------------------
-REVOKE ALL ON PROCEDURE public.sp_create_tenant_invitation(UUID, VARCHAR, BYTEA, UUID, TIMESTAMPTZ, UUID) FROM PUBLIC;
-REVOKE ALL ON PROCEDURE public.sp_revoke_tenant_invitation(UUID, UUID) FROM PUBLIC;
-REVOKE ALL ON PROCEDURE public.sp_expire_pending_tenant_invitations(INTEGER, INTEGER) FROM PUBLIC;
-REVOKE ALL ON PROCEDURE public.sp_register_tenant(
-    VARCHAR, VARCHAR, UUID, UUID, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, UUID
-) FROM PUBLIC;
-REVOKE ALL ON PROCEDURE public.sp_update_tenant_status(UUID, VARCHAR, UUID, TEXT) FROM PUBLIC;
-REVOKE ALL ON PROCEDURE public.sp_accept_tenant_invitation(UUID, BYTEA, UUID, UUID) FROM PUBLIC;
-REVOKE ALL ON PROCEDURE public.sp_assign_tenant_role(UUID, UUID, UUID, UUID) FROM PUBLIC;
-REVOKE ALL ON PROCEDURE public.sp_revoke_tenant_role(UUID, UUID, UUID, BOOLEAN) FROM PUBLIC;
-REVOKE ALL ON PROCEDURE public.sp_revoke_tenant_membership(UUID, UUID) FROM PUBLIC;
-
-COMMIT;
-
--- ============================================================================
--- EJEMPLOS DE LLAMADA (usar UUID reales; ejecutar en una transacción de prueba)
--- ============================================================================
---
--- CALL public.sp_register_tenant(
---     'ACME-CO', 'Acme Colombia', '<user_uuid>', '<tenant_owner_role_uuid>',
---     'Acme Colombia S.A.S.', 'CO', 'es-CO', 'America/Bogota', 'acme.example', NULL
--- );
---
--- CALL public.sp_update_tenant_status(
---     '<tenant_uuid>', 'active', '<admin_user_uuid>', 'Aprovisionamiento completado.'
--- );
---
--- CALL public.sp_create_tenant_invitation(
---     '<tenant_uuid>', 'person@example.com', decode('<hex_sha256_token_hash>', 'hex'),
---     '<inviter_user_uuid>', now() + interval '2 days', NULL
--- );
---
--- CALL public.sp_revoke_tenant_invitation('<invitation_uuid>', '<admin_user_uuid>');
---
--- CALL public.sp_expire_pending_tenant_invitations(100, NULL);
---
--- CALL public.sp_accept_tenant_invitation(
---     '<invitation_uuid>', decode('<hex_sha256_token_hash>', 'hex'), '<user_uuid>', NULL
--- );
---
--- CALL public.sp_assign_tenant_role(
---     '<membership_uuid>', '<role_uuid>', '<admin_user_uuid>', NULL
--- );
---
--- CALL public.sp_revoke_tenant_role(
---     '<membership_uuid>', '<role_uuid>', '<admin_user_uuid>', NULL
--- );
---
--- CALL public.sp_revoke_tenant_membership(
---     '<membership_uuid>', '<admin_user_uuid>'
--- );
--- ============================================================================
+'Revoca una membresía, impide retirar al último propietario activo, elimina sus asignaciones de roles y registra auditoría en la misma transacción.';

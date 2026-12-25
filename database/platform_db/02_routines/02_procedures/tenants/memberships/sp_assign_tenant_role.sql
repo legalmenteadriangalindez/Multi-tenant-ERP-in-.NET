@@ -5,7 +5,8 @@ CREATE OR REPLACE PROCEDURE public.sp_assign_tenant_role(
     INOUT p_assignment_id      UUID
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_tenant_id UUID;
@@ -18,15 +19,36 @@ BEGIN
             USING ERRCODE = '22023';
     END IF;
 
-    SELECT tm.tenant_id, tm.membership_status, t.status
-    INTO v_tenant_id, v_membership_status, v_tenant_status
-    FROM public.tenant_memberships tm
-    JOIN public.tenants t ON t.id = tm.tenant_id
-    WHERE tm.id = p_membership_id
-    FOR UPDATE OF tm, t;
+    SELECT tm.tenant_id
+      INTO v_tenant_id
+      FROM public.tenant_memberships AS tm
+     WHERE tm.id = p_membership_id;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'La membresía % no existe.', p_membership_id
+            USING ERRCODE = 'P0002';
+    END IF;
+
+    SELECT t.status
+      INTO v_tenant_status
+      FROM public.tenants AS t
+     WHERE t.id = v_tenant_id
+     FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El tenant de la membresía no existe: %.', v_tenant_id
+            USING ERRCODE = '23503';
+    END IF;
+
+    SELECT tm.membership_status
+      INTO v_membership_status
+      FROM public.tenant_memberships AS tm
+     WHERE tm.id = p_membership_id
+       AND tm.tenant_id = v_tenant_id
+     FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La membresía % dejó de existir.', p_membership_id
             USING ERRCODE = 'P0002';
     END IF;
 
@@ -59,6 +81,31 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'El usuario asignador no existe o no está activo.'
             USING ERRCODE = '23514';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.tenant_memberships AS actor_membership
+        JOIN public.tenant_role_assignments AS actor_assignment
+          ON actor_assignment.membership_id = actor_membership.id
+        JOIN public.roles AS actor_role
+          ON actor_role.id = actor_assignment.role_id
+         AND actor_role.scope = actor_assignment.role_scope
+        JOIN public.role_permissions AS role_permission
+          ON role_permission.role_id = actor_role.id
+         AND role_permission.role_scope = actor_role.scope
+        JOIN public.permissions AS permission
+          ON permission.id = role_permission.permission_id
+         AND permission.scope = role_permission.permission_scope
+        WHERE actor_membership.tenant_id = v_tenant_id
+          AND actor_membership.user_id = p_assigned_by_user_id
+          AND actor_membership.membership_status = 'active'
+          AND actor_role.status = 'active'
+          AND permission.scope = 'tenant'
+          AND permission.permission_code = 'tenant.roles.assign'
+    ) THEN
+        RAISE EXCEPTION 'El usuario no tiene permiso tenant.roles.assign en este tenant.'
+            USING ERRCODE = '42501';
     END IF;
 
     INSERT INTO public.tenant_role_assignments (

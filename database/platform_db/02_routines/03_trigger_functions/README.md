@@ -1,1 +1,3 @@
-Ubicación para funciones que retornan TRIGGER. No duplique funciones que ya estén integradas en el DDL o soporte legado.
+# Trigger functions
+
+Las funciones de trigger del esquema inicial están declaradas junto con el esquema. Las nuevas funciones deben utilizar `fn_trg_<table>_<purpose>`.

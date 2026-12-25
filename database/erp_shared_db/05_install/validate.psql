@@ -1,0 +1,5 @@
+\set ON_ERROR_STOP on
+\ir ../../tests/erp_shared_db/01_schema/001_validate_erp_shared_schema.sql
+\ir ../../tests/erp_shared_db/01_schema/002_validate_erp_procedures.sql
+\ir ../../tests/erp_shared_db/03_security/001_validate_runtime_security.sql
+\ir ../../tests/erp_shared_db/01_schema/003_validate_query_functions.sql

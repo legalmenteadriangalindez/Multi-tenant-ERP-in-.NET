@@ -1,0 +1,4 @@
+\set ON_ERROR_STOP on
+\echo 'Configurando rol y permisos PLATFORM_DB'
+\ir ../03_security/01_roles/001_create_platform_runtime_role.sql
+\ir ../03_security/02_grants/001_grant_platform_runtime.sql

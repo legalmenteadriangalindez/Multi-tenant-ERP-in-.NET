@@ -1,3 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Running ERP_SHARED_DB transactional smoke test; use a disposable test database and a configured erp_runtime role'
-\ir ../06_tests/04_integration/smoke_test.sql

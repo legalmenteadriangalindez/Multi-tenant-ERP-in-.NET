@@ -1,0 +1,44 @@
+\set ON_ERROR_STOP on
+\connect postgres
+
+-- CREATE DATABASE no admite IF NOT EXISTS; se genera solo cuando falta.
+SELECT format(
+           'CREATE DATABASE %I WITH OWNER %I ENCODING %L TEMPLATE template0',
+           requested.db_name,
+           requested.owner_name,
+           'UTF8'
+       )
+  FROM (VALUES
+      ('platform_db', 'platform_db_owner'),
+      ('erp_shared_db', 'erp_shared_db_owner')
+  ) AS requested(db_name, owner_name)
+ WHERE NOT EXISTS (
+       SELECT 1
+         FROM pg_catalog.pg_database AS existing
+        WHERE existing.datname = requested.db_name
+  )
+\gexec
+
+DO $ownership$
+DECLARE
+    v_database RECORD;
+    v_actual_owner TEXT;
+BEGIN
+    FOR v_database IN
+        SELECT * FROM (VALUES
+            ('platform_db', 'platform_db_owner'),
+            ('erp_shared_db', 'erp_shared_db_owner')
+        ) AS expected(db_name, owner_name)
+    LOOP
+        SELECT pg_catalog.pg_get_userbyid(datdba)
+          INTO v_actual_owner
+          FROM pg_catalog.pg_database
+         WHERE datname = v_database.db_name;
+        IF v_actual_owner IS DISTINCT FROM v_database.owner_name THEN
+            RAISE EXCEPTION 'La base % ya existe con owner %, se esperaba %',
+                v_database.db_name, v_actual_owner, v_database.owner_name
+                USING ERRCODE = '55000';
+        END IF;
+    END LOOP;
+END;
+$ownership$;

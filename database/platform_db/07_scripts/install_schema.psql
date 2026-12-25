@@ -1,5 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Creating database and installing PLATFORM_DB schema'
-\ir ../00_database/00_create_database.sql
-\connect platform_db
-\ir ../01_schema/00_platform_db_schema.sql

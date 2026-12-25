@@ -5,7 +5,8 @@ CREATE OR REPLACE PROCEDURE public.sp_accept_tenant_invitation(
     INOUT p_membership_id       UUID
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_tenant_id UUID;

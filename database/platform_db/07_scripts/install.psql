@@ -1,8 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Installing platform_db'
-\ir install_schema.psql
-\ir install_routines.psql
-\ir install_security.psql
-\ir install_seed.psql
-\ir validate.psql
-\echo 'platform_db installation and structural validation complete'

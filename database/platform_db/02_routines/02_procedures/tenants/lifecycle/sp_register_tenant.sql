@@ -11,7 +11,8 @@ CREATE OR REPLACE PROCEDURE public.sp_register_tenant(
     INOUT p_tenant_id         UUID
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $procedure$
 DECLARE
     v_tenant_code VARCHAR(50);
@@ -82,11 +83,13 @@ BEGIN
     FROM public.roles r
     WHERE r.id = p_owner_role_id
       AND r.scope = 'tenant'
+      AND r.role_code = 'tenant_owner'
+      AND r.is_system = TRUE
       AND r.status = 'active'
     FOR SHARE;
 
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'El rol propietario no existe, no es de alcance tenant o está inactivo.'
+        RAISE EXCEPTION 'El rol inicial debe ser el rol sistémico tenant_owner activo.'
             USING ERRCODE = '23514';
     END IF;
 

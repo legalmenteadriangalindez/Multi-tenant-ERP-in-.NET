@@ -1,3 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Creating ERP_SHARED_DB if it does not exist'
-\ir ../00_database/00_create_database.sql
