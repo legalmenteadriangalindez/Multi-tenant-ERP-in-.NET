@@ -1,0 +1,22 @@
+{
+  "platform_db": {
+    "tables": 63,
+    "columns": 569,
+    "foreign_keys": 94,
+    "indexes": 229,
+    "functions": 14,
+    "procedures": 10,
+    "triggers": 27,
+    "policies": 0
+  },
+  "erp_shared_db": {
+    "tables": 139,
+    "columns": 2013,
+    "foreign_keys": 309,
+    "indexes": 651,
+    "functions": 58,
+    "procedures": 18,
+    "triggers": 227,
+    "policies": 145
+  }
+}

@@ -1,0 +1,412 @@
+# Relaciones
+
+Claves foráneas instaladas y sus definiciones según PostgreSQL. No existen claves entre bases.
+
+## platform_db
+- `authn.permissions.fk_permissions_principals` FOREIGN KEY (login_name) REFERENCES authn.principals(login_name) ON DELETE CASCADE
+- `public.api_key_permissions.fk_api_key_permissions_key` FOREIGN KEY (api_key_id, key_scope) REFERENCES api_keys(id, key_scope) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.api_key_permissions.fk_api_key_permissions_permission` FOREIGN KEY (permission_id, permission_scope) REFERENCES permissions(id, scope) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.api_keys.fk_api_keys_created_by` FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.api_keys.fk_api_keys_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.audit_events.fk_audit_events_actor` FOREIGN KEY (actor_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.audit_events.fk_audit_events_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.database_migration_runs.fk_database_migration_runs_module` FOREIGN KEY (module_id) REFERENCES modules(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.database_migration_runs.fk_database_migration_runs_store` FOREIGN KEY (data_store_id) REFERENCES data_stores(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.database_provisioning_jobs.fk_database_provisioning_jobs_store` FOREIGN KEY (data_store_id) REFERENCES data_stores(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.database_provisioning_jobs.fk_database_provisioning_jobs_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.database_provisioning_jobs.fk_database_provisioning_jobs_user` FOREIGN KEY (requested_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.external_identities.fk_external_identities_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE CASCADE
+- `public.module_capabilities.fk_module_capabilities_capability` FOREIGN KEY (capability_id) REFERENCES capabilities(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.module_capabilities.fk_module_capabilities_module` FOREIGN KEY (module_id) REFERENCES modules(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.module_dependencies.fk_module_dependencies_dependency` FOREIGN KEY (depends_on_module_id) REFERENCES modules(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.module_dependencies.fk_module_dependencies_module` FOREIGN KEY (module_id) REFERENCES modules(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.module_versions.fk_module_versions_module` FOREIGN KEY (module_id) REFERENCES modules(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.notification_deliveries.fk_notification_deliveries_notification` FOREIGN KEY (notification_id) REFERENCES notifications(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.notifications.fk_notifications_template` FOREIGN KEY (template_id) REFERENCES notification_templates(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.notifications.fk_notifications_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.notifications.fk_notifications_tenant_membership` FOREIGN KEY (tenant_id, user_id) REFERENCES tenant_memberships(tenant_id, user_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.notifications.fk_notifications_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payment_attempts.fk_payment_attempts_payment` FOREIGN KEY (payment_id, tenant_id) REFERENCES saas_payments(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payment_methods.fk_payment_methods_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payment_provider_events.fk_payment_provider_events_attempt` FOREIGN KEY (payment_attempt_id) REFERENCES payment_attempts(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payment_refunds.fk_payment_refunds_payment` FOREIGN KEY (payment_id, tenant_id) REFERENCES saas_payments(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.plan_prices.fk_plan_prices_plan_version` FOREIGN KEY (plan_version_id) REFERENCES plan_versions(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.plan_version_entitlements.fk_plan_entitlements_capability_type` FOREIGN KEY (capability_id, value_type) REFERENCES capabilities(id, value_type) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.plan_version_entitlements.fk_plan_entitlements_version` FOREIGN KEY (plan_version_id) REFERENCES plan_versions(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.plan_versions.fk_plan_versions_plan` FOREIGN KEY (plan_id) REFERENCES plans(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.platform_role_assignments.fk_platform_role_assignments_assigned_by` FOREIGN KEY (assigned_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.platform_role_assignments.fk_platform_role_assignments_role` FOREIGN KEY (role_id, role_scope) REFERENCES roles(id, scope) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.platform_role_assignments.fk_platform_role_assignments_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.platform_settings.fk_platform_settings_updated_by` FOREIGN KEY (updated_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.role_permissions.fk_role_permissions_permission` FOREIGN KEY (permission_id, permission_scope) REFERENCES permissions(id, scope) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.role_permissions.fk_role_permissions_role` FOREIGN KEY (role_id, role_scope) REFERENCES roles(id, scope) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saas_billing_profiles.fk_saas_billing_profiles_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saas_invoice_lines.fk_saas_invoice_lines_invoice` FOREIGN KEY (invoice_id, tenant_id) REFERENCES saas_invoices(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saas_invoices.fk_saas_invoices_subscription` FOREIGN KEY (subscription_id, tenant_id) REFERENCES subscriptions(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saas_invoices.fk_saas_invoices_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saas_payment_allocations.fk_saas_payment_allocations_invoice` FOREIGN KEY (invoice_id, tenant_id) REFERENCES saas_invoices(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saas_payment_allocations.fk_saas_payment_allocations_payment` FOREIGN KEY (payment_id, tenant_id) REFERENCES saas_payments(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saas_payments.fk_saas_payments_method` FOREIGN KEY (payment_method_id, tenant_id) REFERENCES payment_methods(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saas_payments.fk_saas_payments_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.security_events.fk_security_events_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.security_events.fk_security_events_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.subscription_events.fk_subscription_events_subscription` FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.subscription_items.fk_subscription_items_module` FOREIGN KEY (module_id) REFERENCES modules(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.subscription_items.fk_subscription_items_subscription` FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.subscriptions.fk_subscriptions_plan_price` FOREIGN KEY (plan_price_id, plan_version_id) REFERENCES plan_prices(id, plan_version_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.subscriptions.fk_subscriptions_plan_version` FOREIGN KEY (plan_version_id, plan_id) REFERENCES plan_versions(id, plan_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.subscriptions.fk_subscriptions_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_database_assignments.fk_tenant_database_assignments_module` FOREIGN KEY (module_id) REFERENCES modules(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_database_assignments.fk_tenant_database_assignments_store` FOREIGN KEY (data_store_id) REFERENCES data_stores(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_database_assignments.fk_tenant_database_assignments_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_domains.fk_tenant_domains_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_entitlement_overrides.fk_tenant_entitlement_overrides_capability` FOREIGN KEY (capability_id, value_type) REFERENCES capabilities(id, value_type) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_entitlement_overrides.fk_tenant_entitlement_overrides_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_entitlement_overrides.fk_tenant_entitlement_overrides_user` FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_integrations.fk_tenant_integrations_provider` FOREIGN KEY (provider_id) REFERENCES integration_providers(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_integrations.fk_tenant_integrations_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_invitations.fk_tenant_invitations_invited_by` FOREIGN KEY (invited_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_invitations.fk_tenant_invitations_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_memberships.fk_tenant_memberships_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_memberships.fk_tenant_memberships_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_module_installation_events.fk_tenant_module_installation_events_installation` FOREIGN KEY (installation_id) REFERENCES tenant_module_installations(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_module_installation_events.fk_tenant_module_installation_events_user` FOREIGN KEY (performed_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_module_installations.fk_tenant_module_installations_module` FOREIGN KEY (module_id) REFERENCES modules(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_module_installations.fk_tenant_module_installations_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_module_installations.fk_tenant_module_installations_user` FOREIGN KEY (installed_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_module_installations.fk_tenant_module_installations_version` FOREIGN KEY (module_version_id, module_id) REFERENCES module_versions(id, module_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_platform_settings.fk_tenant_platform_settings_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_platform_settings.fk_tenant_platform_settings_user` FOREIGN KEY (updated_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_role_assignments.fk_tenant_role_assignments_assigned_by` FOREIGN KEY (assigned_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_role_assignments.fk_tenant_role_assignments_membership` FOREIGN KEY (membership_id) REFERENCES tenant_memberships(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_role_assignments.fk_tenant_role_assignments_role` FOREIGN KEY (role_id, role_scope) REFERENCES roles(id, scope) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_status_history.fk_tenant_status_history_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenant_status_history.fk_tenant_status_history_user` FOREIGN KEY (changed_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tenants.fk_tenants_created_by` FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.usage_alerts.fk_usage_alerts_metric` FOREIGN KEY (metric_id) REFERENCES usage_metric_definitions(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.usage_alerts.fk_usage_alerts_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.usage_events.fk_usage_events_metric` FOREIGN KEY (metric_id) REFERENCES usage_metric_definitions(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.usage_events.fk_usage_events_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.usage_period_aggregates.fk_usage_period_aggregates_metric` FOREIGN KEY (metric_id) REFERENCES usage_metric_definitions(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.usage_period_aggregates.fk_usage_period_aggregates_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.user_authenticators.fk_user_authenticators_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE CASCADE
+- `public.user_email_addresses.fk_user_emails_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE CASCADE
+- `public.user_mfa_methods.fk_user_mfa_methods_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE CASCADE
+- `public.user_recovery_codes.fk_user_recovery_codes_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE CASCADE
+- `public.user_sessions.fk_user_sessions_user` FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE CASCADE
+- `public.webhook_delivery_attempts.fk_webhook_delivery_attempts_endpoint` FOREIGN KEY (endpoint_id, tenant_id) REFERENCES webhook_endpoints(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.webhook_delivery_attempts.fk_webhook_delivery_attempts_event` FOREIGN KEY (event_id, tenant_id) REFERENCES webhook_events(id, tenant_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.webhook_endpoints.fk_webhook_endpoints_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.webhook_events.fk_webhook_events_tenant` FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE RESTRICT ON DELETE RESTRICT
+
+## erp_shared_db
+- `authn.permissions.fk_permissions_principals` FOREIGN KEY (login_name) REFERENCES authn.principals(login_name) ON DELETE CASCADE
+- `public.accounting_closures.fk_accounting_closures_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_closures.fk_accounting_closures_period_company` FOREIGN KEY (tenant_id, accounting_period_id, company_id) REFERENCES accounting_periods(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_cost_allocations.fk_accounting_cost_allocations_cost_center` FOREIGN KEY (tenant_id, cost_center_id) REFERENCES cost_centers(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_cost_allocations.fk_accounting_cost_allocations_line` FOREIGN KEY (tenant_id, journal_entry_line_id) REFERENCES journal_entry_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_document_links.fk_accounting_document_links_entry` FOREIGN KEY (tenant_id, journal_entry_id) REFERENCES journal_entries(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_journals.fk_accounting_journals_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_journals.fk_accounting_journals_sequence` FOREIGN KEY (tenant_id, default_numbering_sequence_id) REFERENCES document_sequences(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_opening_balances.fk_accounting_opening_balances_account` FOREIGN KEY (tenant_id, account_id) REFERENCES accounts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_opening_balances.fk_accounting_opening_balances_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_opening_balances.fk_accounting_opening_balances_cost_center` FOREIGN KEY (tenant_id, company_id, cost_center_id) REFERENCES cost_centers(tenant_id, company_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_opening_balances.fk_accounting_opening_balances_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_opening_balances.fk_accounting_opening_balances_period_company` FOREIGN KEY (tenant_id, accounting_period_id, company_id) REFERENCES accounting_periods(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_period_locks.fk_accounting_period_locks_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_period_locks.fk_accounting_period_locks_period_company` FOREIGN KEY (tenant_id, accounting_period_id, company_id) REFERENCES accounting_periods(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounting_periods.fk_accounting_periods_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounts.fk_accounts_chart` FOREIGN KEY (tenant_id, chart_of_accounts_id) REFERENCES chart_of_accounts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.accounts.fk_accounts_parent_same_chart` FOREIGN KEY (tenant_id, chart_of_accounts_id, parent_account_id) REFERENCES accounts(tenant_id, chart_of_accounts_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.bank_accounts.fk_bank_accounts_financial_account` FOREIGN KEY (tenant_id, financial_account_id) REFERENCES financial_accounts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.bank_reconciliation_lines.fk_bank_reconciliation_lines_bank_transaction` FOREIGN KEY (tenant_id, bank_transaction_id) REFERENCES bank_transactions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.bank_reconciliation_lines.fk_bank_reconciliation_lines_cash_transaction` FOREIGN KEY (tenant_id, cash_transaction_id) REFERENCES cash_transactions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.bank_reconciliation_lines.fk_bank_reconciliation_lines_reconciliation` FOREIGN KEY (tenant_id, bank_reconciliation_id) REFERENCES bank_reconciliations(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.bank_reconciliations.fk_bank_reconciliations_bank_account` FOREIGN KEY (tenant_id, bank_account_id) REFERENCES bank_accounts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.bank_transactions.fk_bank_transactions_bank_account` FOREIGN KEY (tenant_id, bank_account_id) REFERENCES bank_accounts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.branch_addresses.fk_branch_addresses_branch` FOREIGN KEY (tenant_id, branch_id) REFERENCES branches(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.branch_assignments.fk_branch_assignments_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.branch_assignments.fk_branch_assignments_membership_company` FOREIGN KEY (tenant_id, company_membership_id, company_id) REFERENCES company_memberships(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.branches.fk_branches_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.business_partners.fk_business_partners_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.cash_registers.fk_cash_registers_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.cash_registers.fk_cash_registers_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.cash_registers.fk_cash_registers_financial_account_company` FOREIGN KEY (tenant_id, financial_account_id, company_id) REFERENCES financial_accounts(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.cash_sessions.fk_cash_sessions_register` FOREIGN KEY (tenant_id, cash_register_id) REFERENCES cash_registers(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.cash_transactions.fk_cash_transactions_register` FOREIGN KEY (tenant_id, cash_register_id) REFERENCES cash_registers(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.cash_transactions.fk_cash_transactions_session_same_register` FOREIGN KEY (tenant_id, cash_register_id, cash_session_id) REFERENCES cash_sessions(tenant_id, cash_register_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.categories.fk_categories_parent` FOREIGN KEY (tenant_id, parent_category_id) REFERENCES categories(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.chart_of_accounts.fk_chart_of_accounts_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.company_addresses.fk_company_addresses_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.company_contacts.fk_company_contacts_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.company_identifications.fk_company_identifications_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.company_memberships.fk_company_memberships_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.cost_centers.fk_cost_centers_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.cost_centers.fk_cost_centers_parent` FOREIGN KEY (tenant_id, company_id, parent_cost_center_id) REFERENCES cost_centers(tenant_id, company_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_credit_limits.fk_customer_credit_limits_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_credit_limits.fk_customer_credit_limits_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_payment_allocations.fk_customer_payment_allocations_installment_parent` FOREIGN KEY (tenant_id, receivable_id, receivable_installment_id) REFERENCES receivable_installments(tenant_id, receivable_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_payment_allocations.fk_customer_payment_allocations_payment` FOREIGN KEY (tenant_id, customer_payment_id) REFERENCES customer_payments(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_payment_allocations.fk_customer_payment_allocations_receivable` FOREIGN KEY (tenant_id, receivable_id) REFERENCES receivables(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_payment_methods.fk_customer_payment_methods_financial_account` FOREIGN KEY (tenant_id, financial_account_id) REFERENCES financial_accounts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_payment_methods.fk_customer_payment_methods_payment` FOREIGN KEY (tenant_id, customer_payment_id) REFERENCES customer_payments(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_payments.fk_customer_payments_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_payments.fk_customer_payments_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_payments.fk_customer_payments_financial_account_company` FOREIGN KEY (tenant_id, financial_account_id, company_id) REFERENCES financial_accounts(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_profiles.fk_customer_profiles_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.customer_profiles.fk_customer_profiles_price_list` FOREIGN KEY (tenant_id, default_price_list_id) REFERENCES price_lists(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.dashboard_widgets.fk_dashboard_widgets_dashboard` FOREIGN KEY (tenant_id, dashboard_definition_id) REFERENCES dashboard_definitions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.document_approval_steps.fk_document_approval_steps_approval` FOREIGN KEY (tenant_id, document_approval_id) REFERENCES document_approvals(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.document_sequences.fk_document_sequences_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.document_sequences.fk_document_sequences_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.document_sequences.fk_document_sequences_type` FOREIGN KEY (tenant_id, document_type_id) REFERENCES document_types(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.document_types.fk_document_types_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.document_versions.fk_document_versions_attachment` FOREIGN KEY (tenant_id, document_attachment_id) REFERENCES document_attachments(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.electronic_document_artifacts.fk_electronic_document_artifacts_document` FOREIGN KEY (tenant_id, electronic_document_id) REFERENCES electronic_documents(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.electronic_document_events.fk_electronic_document_events_document` FOREIGN KEY (tenant_id, electronic_document_id) REFERENCES electronic_documents(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.electronic_document_responses.fk_electronic_document_responses_transmission` FOREIGN KEY (tenant_id, electronic_document_transmission_id) REFERENCES electronic_document_transmissions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.electronic_document_transmissions.fk_electronic_document_transmissions_document` FOREIGN KEY (tenant_id, electronic_document_id) REFERENCES electronic_documents(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.electronic_documents.fk_electronic_documents_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.financial_accounts.fk_financial_accounts_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.financial_transfers.fk_financial_transfers_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.financial_transfers.fk_financial_transfers_destination_account_company` FOREIGN KEY (tenant_id, destination_financial_account_id, company_id) REFERENCES financial_accounts(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.financial_transfers.fk_financial_transfers_source_account_company` FOREIGN KEY (tenant_id, source_financial_account_id, company_id) REFERENCES financial_accounts(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.fiscal_periods.fk_fiscal_periods_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.journal_entries.fk_journal_entries_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.journal_entries.fk_journal_entries_journal_company` FOREIGN KEY (tenant_id, accounting_journal_id, company_id) REFERENCES accounting_journals(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.journal_entries.fk_journal_entries_period_company` FOREIGN KEY (tenant_id, accounting_period_id, company_id) REFERENCES accounting_periods(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.journal_entries.fk_journal_entries_reversal` FOREIGN KEY (tenant_id, reversal_of_entry_id) REFERENCES journal_entries(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.journal_entry_lines.fk_journal_entry_lines_account` FOREIGN KEY (tenant_id, account_id) REFERENCES accounts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.journal_entry_lines.fk_journal_entry_lines_cost_center` FOREIGN KEY (tenant_id, cost_center_id) REFERENCES cost_centers(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.journal_entry_lines.fk_journal_entry_lines_entry` FOREIGN KEY (tenant_id, journal_entry_id) REFERENCES journal_entries(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.journal_entry_lines.fk_journal_entry_lines_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.operational_role_scopes.fk_operational_role_scopes_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.operational_role_scopes.fk_operational_role_scopes_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.operational_role_scopes.fk_operational_role_scopes_warehouse_company` FOREIGN KEY (tenant_id, warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.organizational_units.fk_org_units_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.organizational_units.fk_org_units_parent` FOREIGN KEY (tenant_id, company_id, parent_unit_id) REFERENCES organizational_units(tenant_id, company_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.partner_addresses.fk_partner_addresses_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.partner_bank_accounts.fk_partner_bank_accounts_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.partner_contacts.fk_partner_contacts_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.partner_identifications.fk_partner_identifications_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.partner_payment_terms.fk_partner_payment_terms_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.partner_roles.fk_partner_roles_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payable_adjustments.fk_payable_adjustments_payable` FOREIGN KEY (tenant_id, payable_id) REFERENCES payables(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payable_installments.fk_payable_installments_payable` FOREIGN KEY (tenant_id, payable_id) REFERENCES payables(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payables.fk_payables_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payables.fk_payables_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.payment_transactions.fk_payment_transactions_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.price_list_items.fk_price_list_items_price_list` FOREIGN KEY (tenant_id, price_list_id) REFERENCES price_lists(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.price_list_items.fk_price_list_items_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.price_list_items.fk_price_list_items_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.price_list_items.fk_price_list_items_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_attribute_values.fk_product_attribute_values_attribute` FOREIGN KEY (tenant_id, product_attribute_id) REFERENCES product_attributes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_attribute_values.fk_product_attribute_values_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_attribute_values.fk_product_attribute_values_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_attributes.fk_product_attributes_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_barcodes.fk_product_barcodes_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_barcodes.fk_product_barcodes_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_categories.fk_product_categories_category` FOREIGN KEY (tenant_id, category_id) REFERENCES categories(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_categories.fk_product_categories_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_images.fk_product_images_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_images.fk_product_images_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_prices.fk_product_prices_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_prices.fk_product_prices_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.product_variants.fk_product_variants_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.products.fk_products_base_unit` FOREIGN KEY (tenant_id, base_unit_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.products.fk_products_brand` FOREIGN KEY (tenant_id, brand_id) REFERENCES brands(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.products.fk_products_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.products.fk_products_purchase_unit` FOREIGN KEY (tenant_id, purchase_unit_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.products.fk_products_sales_unit` FOREIGN KEY (tenant_id, sales_unit_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_credit_notes.fk_purchase_credit_notes_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_credit_notes.fk_purchase_credit_notes_invoice_company_supplier` FOREIGN KEY (tenant_id, purchase_invoice_id, company_id, supplier_id) REFERENCES purchase_invoices(tenant_id, id, company_id, supplier_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_credit_notes.fk_purchase_credit_notes_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_debit_notes.fk_purchase_debit_notes_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_debit_notes.fk_purchase_debit_notes_invoice_company_supplier` FOREIGN KEY (tenant_id, purchase_invoice_id, company_id, supplier_id) REFERENCES purchase_invoices(tenant_id, id, company_id, supplier_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_debit_notes.fk_purchase_debit_notes_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoice_line_taxes.fk_purchase_invoice_line_taxes_invoice_line` FOREIGN KEY (tenant_id, purchase_invoice_line_id) REFERENCES purchase_invoice_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoice_line_taxes.fk_purchase_invoice_line_taxes_tax` FOREIGN KEY (tenant_id, tax_id) REFERENCES taxes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoice_lines.fk_purchase_invoice_lines_header` FOREIGN KEY (tenant_id, purchase_invoice_id) REFERENCES purchase_invoices(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoice_lines.fk_purchase_invoice_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoice_lines.fk_purchase_invoice_lines_service` FOREIGN KEY (tenant_id, service_id) REFERENCES services(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoice_lines.fk_purchase_invoice_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoice_lines.fk_purchase_invoice_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoices.fk_purchase_invoices_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoices.fk_purchase_invoices_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoices.fk_purchase_invoices_order_company_supplier` FOREIGN KEY (tenant_id, purchase_order_id, company_id, supplier_id) REFERENCES purchase_orders(tenant_id, id, company_id, supplier_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoices.fk_purchase_invoices_receipt_company_supplier` FOREIGN KEY (tenant_id, purchase_receipt_id, company_id, supplier_id) REFERENCES purchase_receipts(tenant_id, id, company_id, supplier_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_invoices.fk_purchase_invoices_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_order_lines.fk_purchase_order_lines_header` FOREIGN KEY (tenant_id, purchase_order_id) REFERENCES purchase_orders(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_order_lines.fk_purchase_order_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_order_lines.fk_purchase_order_lines_service` FOREIGN KEY (tenant_id, service_id) REFERENCES services(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_order_lines.fk_purchase_order_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_order_lines.fk_purchase_order_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_orders.fk_purchase_orders_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_orders.fk_purchase_orders_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_orders.fk_purchase_orders_request_company` FOREIGN KEY (tenant_id, purchase_request_id, company_id) REFERENCES purchase_requests(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_orders.fk_purchase_orders_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipt_lines.fk_purchase_receipt_lines_header` FOREIGN KEY (tenant_id, purchase_receipt_id) REFERENCES purchase_receipts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipt_lines.fk_purchase_receipt_lines_order_line` FOREIGN KEY (tenant_id, purchase_order_line_id) REFERENCES purchase_order_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipt_lines.fk_purchase_receipt_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipt_lines.fk_purchase_receipt_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipt_lines.fk_purchase_receipt_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipt_lines.fk_purchase_receipt_lines_warehouse` FOREIGN KEY (tenant_id, warehouse_id) REFERENCES warehouses(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipts.fk_purchase_receipts_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipts.fk_purchase_receipts_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipts.fk_purchase_receipts_order_company_supplier` FOREIGN KEY (tenant_id, purchase_order_id, company_id, supplier_id) REFERENCES purchase_orders(tenant_id, id, company_id, supplier_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipts.fk_purchase_receipts_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_receipts.fk_purchase_receipts_warehouse` FOREIGN KEY (tenant_id, warehouse_id) REFERENCES warehouses(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_request_lines.fk_purchase_request_lines_header` FOREIGN KEY (tenant_id, purchase_request_id) REFERENCES purchase_requests(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_request_lines.fk_purchase_request_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_request_lines.fk_purchase_request_lines_service` FOREIGN KEY (tenant_id, service_id) REFERENCES services(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_request_lines.fk_purchase_request_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_requests.fk_purchase_requests_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_requests.fk_purchase_requests_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_requests.fk_purchase_requests_cost_center` FOREIGN KEY (tenant_id, company_id, cost_center_id) REFERENCES cost_centers(tenant_id, company_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_return_lines.fk_purchase_return_lines_header` FOREIGN KEY (tenant_id, purchase_return_id) REFERENCES purchase_returns(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_return_lines.fk_purchase_return_lines_invoice_line` FOREIGN KEY (tenant_id, purchase_invoice_line_id) REFERENCES purchase_invoice_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_return_lines.fk_purchase_return_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_return_lines.fk_purchase_return_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_return_lines.fk_purchase_return_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_returns.fk_purchase_returns_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_returns.fk_purchase_returns_invoice_company_supplier` FOREIGN KEY (tenant_id, purchase_invoice_id, company_id, supplier_id) REFERENCES purchase_invoices(tenant_id, id, company_id, supplier_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_returns.fk_purchase_returns_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.purchase_returns.fk_purchase_returns_warehouse` FOREIGN KEY (tenant_id, warehouse_id) REFERENCES warehouses(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.receivable_adjustments.fk_receivable_adjustments_receivable` FOREIGN KEY (tenant_id, receivable_id) REFERENCES receivables(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.receivable_installments.fk_receivable_installments_receivable` FOREIGN KEY (tenant_id, receivable_id) REFERENCES receivables(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.receivables.fk_receivables_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.receivables.fk_receivables_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.report_execution_history.fk_report_execution_history_definition` FOREIGN KEY (tenant_id, report_definition_id) REFERENCES report_definitions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.report_execution_history.fk_report_execution_history_saved_report` FOREIGN KEY (tenant_id, saved_report_id) REFERENCES saved_reports(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.report_parameters.fk_report_parameters_definition` FOREIGN KEY (tenant_id, report_definition_id) REFERENCES report_definitions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_credit_note_lines.fk_sales_credit_note_lines_header` FOREIGN KEY (tenant_id, sales_credit_note_id) REFERENCES sales_credit_notes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_credit_note_lines.fk_sales_credit_note_lines_invoice_line` FOREIGN KEY (tenant_id, sales_invoice_line_id) REFERENCES sales_invoice_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_credit_notes.fk_sales_credit_notes_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_credit_notes.fk_sales_credit_notes_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_credit_notes.fk_sales_credit_notes_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_credit_notes.fk_sales_credit_notes_invoice_same_customer_company` FOREIGN KEY (tenant_id, sales_invoice_id, company_id, customer_id) REFERENCES sales_invoices(tenant_id, id, company_id, customer_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_debit_note_lines.fk_sales_debit_note_lines_header` FOREIGN KEY (tenant_id, sales_debit_note_id) REFERENCES sales_debit_notes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_debit_note_lines.fk_sales_debit_note_lines_invoice_line` FOREIGN KEY (tenant_id, sales_invoice_line_id) REFERENCES sales_invoice_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_debit_notes.fk_sales_debit_notes_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_debit_notes.fk_sales_debit_notes_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_debit_notes.fk_sales_debit_notes_invoice_same_customer_company` FOREIGN KEY (tenant_id, sales_invoice_id, company_id, customer_id) REFERENCES sales_invoices(tenant_id, id, company_id, customer_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_deliveries.fk_sales_deliveries_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_deliveries.fk_sales_deliveries_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_deliveries.fk_sales_deliveries_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_deliveries.fk_sales_deliveries_order_same_customer_company` FOREIGN KEY (tenant_id, sales_order_id, company_id, customer_id) REFERENCES sales_orders(tenant_id, id, company_id, customer_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_delivery_lines.fk_sales_delivery_lines_header` FOREIGN KEY (tenant_id, sales_delivery_id) REFERENCES sales_deliveries(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_delivery_lines.fk_sales_delivery_lines_order_line` FOREIGN KEY (tenant_id, sales_order_line_id) REFERENCES sales_order_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_delivery_lines.fk_sales_delivery_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_delivery_lines.fk_sales_delivery_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_delivery_lines.fk_sales_delivery_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_delivery_lines.fk_sales_delivery_lines_warehouse` FOREIGN KEY (tenant_id, warehouse_id) REFERENCES warehouses(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoice_line_taxes.fk_sales_invoice_line_taxes_invoice_line` FOREIGN KEY (tenant_id, sales_invoice_line_id) REFERENCES sales_invoice_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoice_line_taxes.fk_sales_invoice_line_taxes_tax` FOREIGN KEY (tenant_id, tax_id) REFERENCES taxes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoice_lines.fk_sales_invoice_lines_header` FOREIGN KEY (tenant_id, sales_invoice_id) REFERENCES sales_invoices(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoice_lines.fk_sales_invoice_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoice_lines.fk_sales_invoice_lines_service` FOREIGN KEY (tenant_id, service_id) REFERENCES services(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoice_lines.fk_sales_invoice_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoice_lines.fk_sales_invoice_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoices.fk_sales_invoices_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoices.fk_sales_invoices_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoices.fk_sales_invoices_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoices.fk_sales_invoices_delivery_same_customer_company` FOREIGN KEY (tenant_id, sales_delivery_id, company_id, customer_id) REFERENCES sales_deliveries(tenant_id, id, company_id, customer_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_invoices.fk_sales_invoices_order_same_customer_company` FOREIGN KEY (tenant_id, sales_order_id, company_id, customer_id) REFERENCES sales_orders(tenant_id, id, company_id, customer_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_order_lines.fk_sales_order_lines_header` FOREIGN KEY (tenant_id, sales_order_id) REFERENCES sales_orders(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_order_lines.fk_sales_order_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_order_lines.fk_sales_order_lines_service` FOREIGN KEY (tenant_id, service_id) REFERENCES services(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_order_lines.fk_sales_order_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_order_lines.fk_sales_order_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_orders.fk_sales_orders_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_orders.fk_sales_orders_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_orders.fk_sales_orders_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_orders.fk_sales_orders_quote_same_customer_company` FOREIGN KEY (tenant_id, sales_quote_id, company_id, customer_id) REFERENCES sales_quotes(tenant_id, id, company_id, customer_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_quote_lines.fk_sales_quote_lines_header` FOREIGN KEY (tenant_id, sales_quote_id) REFERENCES sales_quotes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_quote_lines.fk_sales_quote_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_quote_lines.fk_sales_quote_lines_service` FOREIGN KEY (tenant_id, service_id) REFERENCES services(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_quote_lines.fk_sales_quote_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_quote_lines.fk_sales_quote_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_quotes.fk_sales_quotes_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_quotes.fk_sales_quotes_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_quotes.fk_sales_quotes_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_return_lines.fk_sales_return_lines_header` FOREIGN KEY (tenant_id, sales_return_id) REFERENCES sales_returns(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_return_lines.fk_sales_return_lines_invoice_line` FOREIGN KEY (tenant_id, sales_invoice_line_id) REFERENCES sales_invoice_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_return_lines.fk_sales_return_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_return_lines.fk_sales_return_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_return_lines.fk_sales_return_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_return_lines.fk_sales_return_lines_warehouse` FOREIGN KEY (tenant_id, warehouse_id) REFERENCES warehouses(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_returns.fk_sales_returns_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_returns.fk_sales_returns_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_returns.fk_sales_returns_customer` FOREIGN KEY (tenant_id, customer_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.sales_returns.fk_sales_returns_invoice_same_customer_company` FOREIGN KEY (tenant_id, sales_invoice_id, company_id, customer_id) REFERENCES sales_invoices(tenant_id, id, company_id, customer_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.saved_reports.fk_saved_reports_definition` FOREIGN KEY (tenant_id, report_definition_id) REFERENCES report_definitions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.services.fk_services_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_adjustment_lines.fk_stock_adjustment_lines_adjustment` FOREIGN KEY (tenant_id, stock_adjustment_id) REFERENCES stock_adjustments(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_adjustment_lines.fk_stock_adjustment_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_adjustment_lines.fk_stock_adjustment_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_adjustment_lines.fk_stock_adjustment_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_adjustments.fk_stock_adjustments_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_adjustments.fk_stock_adjustments_warehouse_company` FOREIGN KEY (tenant_id, warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_balances.fk_stock_balances_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_balances.fk_stock_balances_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_balances.fk_stock_balances_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_balances.fk_stock_balances_warehouse_company` FOREIGN KEY (tenant_id, warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_cost_layers.fk_stock_cost_layers_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_cost_layers.fk_stock_cost_layers_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_cost_layers.fk_stock_cost_layers_source_movement_line` FOREIGN KEY (tenant_id, source_movement_line_id) REFERENCES stock_movement_lines(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_cost_layers.fk_stock_cost_layers_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_cost_layers.fk_stock_cost_layers_warehouse_company` FOREIGN KEY (tenant_id, warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_count_lines.fk_stock_count_lines_count` FOREIGN KEY (tenant_id, stock_count_id) REFERENCES stock_counts(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_count_lines.fk_stock_count_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_count_lines.fk_stock_count_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_count_lines.fk_stock_count_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_counts.fk_stock_counts_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_counts.fk_stock_counts_warehouse_company` FOREIGN KEY (tenant_id, warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_lots.fk_stock_lots_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_lots.fk_stock_lots_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_lots.fk_stock_lots_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_movement_lines.fk_stock_movement_lines_destination_location` FOREIGN KEY (tenant_id, destination_location_id) REFERENCES warehouse_locations(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_movement_lines.fk_stock_movement_lines_movement` FOREIGN KEY (tenant_id, stock_movement_id) REFERENCES stock_movements(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_movement_lines.fk_stock_movement_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_movement_lines.fk_stock_movement_lines_source_location` FOREIGN KEY (tenant_id, source_location_id) REFERENCES warehouse_locations(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_movement_lines.fk_stock_movement_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_movement_lines.fk_stock_movement_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_movements.fk_stock_movements_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_movements.fk_stock_movements_warehouse_company` FOREIGN KEY (tenant_id, warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_reservations.fk_stock_reservations_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_reservations.fk_stock_reservations_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_reservations.fk_stock_reservations_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_reservations.fk_stock_reservations_warehouse_company` FOREIGN KEY (tenant_id, warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_serial_numbers.fk_stock_serial_numbers_lot` FOREIGN KEY (tenant_id, lot_id) REFERENCES stock_lots(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_serial_numbers.fk_stock_serial_numbers_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_serial_numbers.fk_stock_serial_numbers_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_serial_numbers.fk_stock_serial_numbers_warehouse` FOREIGN KEY (tenant_id, current_warehouse_id) REFERENCES warehouses(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_transfer_lines.fk_stock_transfer_lines_product` FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_transfer_lines.fk_stock_transfer_lines_transfer` FOREIGN KEY (tenant_id, stock_transfer_id) REFERENCES stock_transfers(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_transfer_lines.fk_stock_transfer_lines_unit` FOREIGN KEY (tenant_id, unit_of_measure_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_transfer_lines.fk_stock_transfer_lines_variant_product` FOREIGN KEY (tenant_id, product_id, product_variant_id) REFERENCES product_variants(tenant_id, product_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_transfers.fk_stock_transfers_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_transfers.fk_stock_transfers_destination_warehouse_company` FOREIGN KEY (tenant_id, destination_warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.stock_transfers.fk_stock_transfers_source_warehouse_company` FOREIGN KEY (tenant_id, source_warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.supplier_payment_allocations.fk_supplier_payment_allocations_installment_belongs_to_payable` FOREIGN KEY (tenant_id, payable_id, payable_installment_id) REFERENCES payable_installments(tenant_id, payable_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.supplier_payment_allocations.fk_supplier_payment_allocations_payable` FOREIGN KEY (tenant_id, payable_id) REFERENCES payables(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.supplier_payment_allocations.fk_supplier_payment_allocations_payment` FOREIGN KEY (tenant_id, supplier_payment_id) REFERENCES supplier_payments(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.supplier_payments.fk_supplier_payments_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.supplier_payments.fk_supplier_payments_financial_account_company` FOREIGN KEY (tenant_id, financial_account_id, company_id) REFERENCES financial_accounts(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.supplier_payments.fk_supplier_payments_supplier` FOREIGN KEY (tenant_id, supplier_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.supplier_profiles.fk_supplier_profiles_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tax_document_rules.fk_tax_document_rules_tax` FOREIGN KEY (tenant_id, tax_id) REFERENCES taxes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tax_exemptions.fk_tax_exemptions_partner` FOREIGN KEY (tenant_id, business_partner_id) REFERENCES business_partners(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tax_exemptions.fk_tax_exemptions_tax` FOREIGN KEY (tenant_id, tax_id) REFERENCES taxes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tax_jurisdictions.fk_tax_jurisdictions_parent` FOREIGN KEY (tenant_id, parent_jurisdiction_id) REFERENCES tax_jurisdictions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tax_rates.fk_tax_rates_jurisdiction` FOREIGN KEY (tenant_id, jurisdiction_id) REFERENCES tax_jurisdictions(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.tax_rates.fk_tax_rates_tax` FOREIGN KEY (tenant_id, tax_id) REFERENCES taxes(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.taxes.fk_taxes_category` FOREIGN KEY (tenant_id, tax_category_id) REFERENCES tax_categories(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.unit_conversions.fk_unit_conversions_from_unit` FOREIGN KEY (tenant_id, from_unit_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.unit_conversions.fk_unit_conversions_to_unit` FOREIGN KEY (tenant_id, to_unit_id) REFERENCES units_of_measure(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.warehouse_assignments.fk_warehouse_assignments_membership_company` FOREIGN KEY (tenant_id, company_membership_id, company_id) REFERENCES company_memberships(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.warehouse_assignments.fk_warehouse_assignments_warehouse_company` FOREIGN KEY (tenant_id, warehouse_id, company_id) REFERENCES warehouses(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.warehouse_locations.fk_warehouse_locations_parent_same_warehouse` FOREIGN KEY (tenant_id, warehouse_id, parent_location_id) REFERENCES warehouse_locations(tenant_id, warehouse_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.warehouse_locations.fk_warehouse_locations_warehouse` FOREIGN KEY (tenant_id, warehouse_id) REFERENCES warehouses(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.warehouses.fk_warehouses_branch_company` FOREIGN KEY (tenant_id, branch_id, company_id) REFERENCES branches(tenant_id, id, company_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+- `public.warehouses.fk_warehouses_company` FOREIGN KEY (tenant_id, company_id) REFERENCES companies(tenant_id, id) ON UPDATE RESTRICT ON DELETE RESTRICT

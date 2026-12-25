@@ -1,7 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Habilitando RLS por tenant'
-\ir ../03_security/03_rls/001_enable_tenant_rls.sql
-\echo 'Creando rol de ejecución y privilegios de tablas'
-\ir ../03_security/01_roles/001_create_and_configure_erp_runtime.sql
-\echo 'Concediendo ejecución de rutinas y protegiendo funciones de triggers'
-\ir ../03_security/02_grants/001_grant_erp_runtime_routines.sql

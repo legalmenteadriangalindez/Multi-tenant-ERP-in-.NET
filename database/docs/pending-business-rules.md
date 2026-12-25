@@ -1,17 +1,16 @@
-# Reglas funcionales pendientes
+# Decisiones pendientes
 
-El handoff contiene tablas y algunas restricciones, pero no define suficientemente los procesos que necesitan rutinas transaccionales. Las siguientes decisiones no se asumieron en silencio:
-
-| Área | Definición requerida | Impacto si queda abierta |
+| Área | Información requerida | Consecuencia |
 |---|---|---|
-| Inventario | Política de stock negativo; reservas por almacén/ubicación/lote/serie; método y momento del costeo | No se pueden cerrar movimientos atómicos, disponibilidad ni valorización. |
-| Ventas | Estados y transiciones de cotización/pedido/entrega/factura/notas/devoluciones; snapshots e inmutabilidad | No se pueden definir comandos, reversos ni cuándo generar cartera/inventario. |
-| Compras | Aprobaciones; tolerancia de recepción sobre orden; ciclo de factura/devolución | No se puede validar recepción, obligaciones ni contabilización completa. |
-| Cartera y cuentas por pagar | Anticipos, aplicaciones parciales, intereses, vencimientos, ajustes y reversos | No se pueden fijar saldos, idempotencia ni límites de aplicación. |
-| Tesorería | Aperturas/cierres de caja, pagos y transferencias, conciliación | No se puede cerrar el efecto financiero y la trazabilidad del efectivo. |
-| Contabilidad | Moneda funcional, diferencias de cambio, redondeos, período, cierre/reapertura y reversión | No se pueden implementar contabilización, balance ni bloqueos finales. |
-| Impuestos/documentos electrónicos | Jurisdicción, vigencia, retenciones, proveedor, estados y reintentos | No se deben inferir reglas legales ni deduplicación de proveedor. |
-| Identidad y ámbito | Actor autenticado, membership empresa/sucursal, permisos efectivos, uso de company scope | El RLS de tenant no protege datos de otra empresa dentro del mismo tenant. |
-| Plataforma SaaS | Ciclos de entitlement, suscripción, invoice, pago, refund, aprovisionamiento y eventos repetidos | El modelo de tablas no ofrece operaciones seguras de ciclo de vida. |
-
-Se necesitan reglas de negocio aprobadas para convertir estos puntos en procedimientos y pruebas. Mientras falten, el DDL actual es una base estructural y no una implementación completa de la operación ERP/SaaS.
+| Ventas | Estados, numeración, momento de emisión y reversión | No hay ciclo completo de cotización a factura y devolución |
+| Compras | Aprobaciones, tolerancias y recepción parcial | Faltan comandos de orden, recepción y factura |
+| Inventario | Costeo, stock negativo, reservas por lote y serie | Faltan movimientos, transferencias y valorización completos |
+| Cartera y pagos | Calendarios, aplicación parcial, anticipos y reversos | Faltan operaciones completas de aplicación y conciliación |
+| Tesorería | Apertura de caja, cierre y conciliación bancaria | No hay ciclo completo de tesorería |
+| Contabilidad | Moneda funcional, redondeo, cierres y reaperturas | No se certifica contabilización legal |
+| Impuestos | Jurisdicción, vigencias y reglas autorizadas | No se cargan reglas fiscales definitivas |
+| Documentos electrónicos | Proveedor, estados y requisitos legales | No hay emisión y transmisión completas |
+| SaaS | Renovación, cambios de plan, cobro y reembolsos | Solo existen comandos de identidad y registro de medición |
+| Seguridad | Sincronización de membresías, permisos y revocación de sesiones | Requiere aprovisionamiento operativo antes de producción |
+| Documentos y reportes | Propietario de referencias polimórficas | Ocho tablas ERP sin ruta demostrada quedan cerradas |
+| Rendimiento | Consultas y volumen representativos | No se certifican índices óptimos ni planes de ejecución |

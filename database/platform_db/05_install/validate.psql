@@ -1,4 +1,0 @@
-\set ON_ERROR_STOP on
-\ir ../../tests/platform_db/01_schema/001_validate_platform_schema.sql
-\ir ../../tests/platform_db/01_schema/002_validate_platform_routines.sql
-\ir ../../tests/platform_db/02_business_rules/001_validate_platform_release.sql

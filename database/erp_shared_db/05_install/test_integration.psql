@@ -1,3 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Usar una base de pruebas desechable y un rol LOGIN de prueba miembro de erp_runtime.'
-\ir ../../tests/erp_shared_db/04_integration/001_erp_smoke_test.sql

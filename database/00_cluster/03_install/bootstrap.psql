@@ -1,0 +1,3 @@
+\set ON_ERROR_STOP on
+\ir ../01_roles/001_roles.sql
+\ir ../02_databases/001_create_databases.psql

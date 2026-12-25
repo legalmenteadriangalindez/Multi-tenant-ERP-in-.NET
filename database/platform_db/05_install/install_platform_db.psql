@@ -1,0 +1,16 @@
+\set ON_ERROR_STOP on
+\connect platform_db
+DO $check$ BEGIN
+  IF current_database()<>'platform_db' OR EXISTS (
+    SELECT FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname IN ('public','authn') AND c.relkind IN ('r','p','v','m','S','f')
+    AND NOT EXISTS (SELECT FROM pg_catalog.pg_depend d WHERE d.classid='pg_catalog.pg_class'::regclass AND d.objid=c.oid AND d.deptype='e')
+  ) OR EXISTS (SELECT FROM pg_catalog.pg_proc f JOIN pg_catalog.pg_namespace n ON n.oid=f.pronamespace WHERE n.nspname IN ('public','authn')
+    AND NOT EXISTS (SELECT FROM pg_catalog.pg_depend d WHERE d.classid='pg_catalog.pg_proc'::regclass AND d.objid=f.oid AND d.deptype='e'))
+  THEN RAISE EXCEPTION 'La base destino debe estar vacía' USING ERRCODE='55000'; END IF;
+END $check$;
+SET ROLE platform_db_owner;
+SET search_path=public,pg_catalog;
+\ir install_objects.psql
+RESET ROLE;
+\ir ../06_validation/001_validate.sql

@@ -1,2 +1,0 @@
-\set ON_ERROR_STOP on
-\ir ../01_schema/01_tables/001_platform_db_schema.sql

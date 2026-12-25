@@ -1,0 +1,5 @@
+\set ON_ERROR_STOP on
+\connect platform_db
+\ir security/platform_scope.sql
+\connect erp_shared_db
+\ir security/erp_scope.sql

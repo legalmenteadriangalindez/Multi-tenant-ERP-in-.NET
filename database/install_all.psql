@@ -1,9 +1,6 @@
 \set ON_ERROR_STOP on
-\echo '=== Bootstrap de roles y bases de datos ==='
-\ir 00_cluster/01_roles.sql
-\ir 00_cluster/02_create_databases.psql
-\echo '=== Instalación PLATFORM_DB ==='
-\ir platform_db/05_install/install.psql
-\echo '=== Instalación ERP_SHARED_DB ==='
-\ir erp_shared_db/05_install/install.psql
-\echo '=== Instalación estructural completada; revisar informe y pendientes ==='
+\echo Bootstrap del clúster
+\ir 00_cluster/03_install/bootstrap.psql
+\ir install_platform_db.psql
+\ir install_erp_shared_db.psql
+\echo Instalación completada

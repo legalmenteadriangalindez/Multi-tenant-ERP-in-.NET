@@ -1,0 +1,2 @@
+\set ON_ERROR_STOP on
+\ir erp_shared_db/05_install/install_erp_shared_db.psql

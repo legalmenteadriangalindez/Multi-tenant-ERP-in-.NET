@@ -1,3 +1,0 @@
-\set ON_ERROR_STOP on
-\echo 'Usar una base de pruebas desechable y un rol LOGIN de prueba miembro de platform_runtime.'
-\ir ../../tests/platform_db/04_integration/tenant_identity_access_integration.sql

@@ -1,0 +1,2 @@
+\set ON_ERROR_STOP on
+\ir platform_db/05_install/install_platform_db.psql
